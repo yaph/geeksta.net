@@ -1,4 +1,354 @@
-<?xml version="1.0" encoding="utf-8"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Geeklog RSS Feed from geeksta.net</title><link>https://geeksta.net/geeklog/rss.xml</link><description/><lastBuildDate>Wed, 29 May 2024 23:14:45</lastBuildDate><generator>Logya</generator><docs>http://blogs.law.harvard.edu/tech/rss</docs><item><title>Social Media Dimensions Cheat Sheet 2026</title><link>https://geeksta.net/geeklog/social-media-dimensions-cheat-sheet/</link><description>&lt;p>Comprehensive social media dimensions cheat sheet for Facebook, Instagram, YouTube, and TikTok. Includes profile pictures, cover photos, posts, stories, reels, and video sizes for optimal display.&lt;/p>&lt;img src="/img/geeklog/social-media-dimensions-cheat-sheet.webp" alt="Preview Image"></description><guid>https://geeksta.net/geeklog/social-media-dimensions-cheat-sheet/</guid><pubDate>Wed, 10 Jun 2026 12:32:42</pubDate><content:encoded><![CDATA[
+<?xml version="1.0" encoding="utf-8"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Geeklog RSS Feed from geeksta.net</title><link>https://geeksta.net/geeklog/rss.xml</link><description/><lastBuildDate>Wed, 29 May 2024 23:14:45</lastBuildDate><generator>Logya</generator><docs>http://blogs.law.harvard.edu/tech/rss</docs><item><title>GitHub Pages Domain Setup with Cloudflare</title><link>https://geeksta.net/geeklog/github-pages-domain-setup-with-cloudflare/</link><description>&lt;p>Learn how to connect a custom domain to GitHub Pages using Cloudflare DNS, including DNS records, nameserver migration, HTTPS, and an optional WAF rule.&lt;/p></description><guid>https://geeksta.net/geeklog/github-pages-domain-setup-with-cloudflare/</guid><pubDate>Fri, 04 Dec 2026 00:12:58</pubDate><content:encoded><![CDATA[
+        <p>This guide connects a custom domain to a GitHub Pages site using Cloudflare for authoritative DNS. It covers the required DNS records, nameserver migration, HTTPS, and an optional Cloudflare WAF rule.</p>
+<h2 id="example-values">Example values</h2>
+<p>Replace these examples with your own values:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Domain</td>
+<td><code>exploring-data.com</code></td>
+</tr>
+<tr>
+<td>Apex hostname</td>
+<td><code>exploring-data.com</code></td>
+</tr>
+<tr>
+<td><code>www</code> hostname</td>
+<td><code>www.exploring-data.com</code></td>
+</tr>
+<tr>
+<td>GitHub Pages hostname</td>
+<td><code>yaph.github.io</code></td>
+</tr>
+</tbody>
+</table>
+<p>Use your GitHub account or organization hostname as the CNAME target. Do not include a repository name or path.</p>
+<h2 id="1-verify-the-domain-and-configure-github-pages">1. Verify the domain and configure GitHub Pages</h2>
+<p>Do this before pointing the website DNS records at GitHub Pages.</p>
+<ol>
+<li>In GitHub, open <strong>Settings → Pages → Verified domains</strong> (use organization settings for an organization-owned site).</li>
+<li>Add your apex domain and follow GitHub's instructions to create the supplied TXT record.</li>
+<li>Publish the exact TXT name and value at your current DNS provider. Keep this record permanently.</li>
+<li>After GitHub confirms verification, open the repository that publishes the site and go to <strong>Settings → Pages</strong>.</li>
+<li>Set <strong>Custom domain</strong> to <code>exploring-data.com</code> and save.</li>
+</ol>
+<p>GitHub recommends verifying ownership before adding the custom domain to the repository. Add the custom domain in GitHub before configuring its website DNS records.</p>
+<h2 id="2-add-the-domain-to-cloudflare">2. Add the domain to Cloudflare</h2>
+<ol>
+<li>Add <code>exploring-data.com</code> to Cloudflare and choose your plan.</li>
+<li>Review the imported records before changing nameservers.</li>
+<li>Preserve all records used by email, GitHub verification, and other services. In particular, make sure the GitHub verification TXT record is present in the Cloudflare zone with its exact value.</li>
+<li>Prepare the website records in Cloudflare as <strong>DNS-only (grey cloud)</strong> for initial GitHub Pages validation and certificate provisioning.</li>
+</ol>
+<p>Cloudflare may import or create website records as Proxied by default. Check the proxy status explicitly.</p>
+<h2 id="3-configure-dns-records">3. Configure DNS records</h2>
+<h3 id="apex-domain">Apex domain</h3>
+<p>Add the four GitHub Pages A records:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Name</th>
+<th>Value</th>
+<th>Proxy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td><code>@</code></td>
+<td><code>185.199.108.153</code></td>
+<td>DNS-only</td>
+</tr>
+<tr>
+<td>A</td>
+<td><code>@</code></td>
+<td><code>185.199.109.153</code></td>
+<td>DNS-only</td>
+</tr>
+<tr>
+<td>A</td>
+<td><code>@</code></td>
+<td><code>185.199.110.153</code></td>
+<td>DNS-only</td>
+</tr>
+<tr>
+<td>A</td>
+<td><code>@</code></td>
+<td><code>185.199.111.153</code></td>
+<td>DNS-only</td>
+</tr>
+</tbody>
+</table>
+<p>For IPv6 support, also add GitHub's four AAAA records:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Name</th>
+<th>Value</th>
+<th>Proxy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AAAA</td>
+<td><code>@</code></td>
+<td><code>2606:50c0:8000::153</code></td>
+<td>DNS-only</td>
+</tr>
+<tr>
+<td>AAAA</td>
+<td><code>@</code></td>
+<td><code>2606:50c0:8001::153</code></td>
+<td>DNS-only</td>
+</tr>
+<tr>
+<td>AAAA</td>
+<td><code>@</code></td>
+<td><code>2606:50c0:8002::153</code></td>
+<td>DNS-only</td>
+</tr>
+<tr>
+<td>AAAA</td>
+<td><code>@</code></td>
+<td><code>2606:50c0:8003::153</code></td>
+<td>DNS-only</td>
+</tr>
+</tbody>
+</table>
+<p><code>@</code> means the apex domain. GitHub recommends retaining A records when adding AAAA records.</p>
+<h3 id="www-hostname"><code>www</code> hostname</h3>
+<p>Add one CNAME record:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Name</th>
+<th>Value</th>
+<th>Proxy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CNAME</td>
+<td><code>www</code></td>
+<td><code>yaph.github.io</code></td>
+<td>DNS-only</td>
+</tr>
+</tbody>
+</table>
+<p>Replace the example target with your account or organization hostname. When the repository's custom domain is the apex domain and both DNS names are configured, GitHub Pages handles the canonical <code>www</code> redirect. Do not add a competing redirect rule.</p>
+<h3 id="email-and-verification-records">Email and verification records</h3>
+<p>Keep existing MX, SPF, DKIM, DMARC, and other service records. Copy their exact values from the relevant provider; do not use example SPF or mail-server values. MX and TXT records are DNS-only.</p>
+<p>Keep the GitHub <code>_github-pages-challenge-...</code> TXT record after verification.</p>
+<h3 id="caa-records">CAA records</h3>
+<p>Do not add restrictive CAA records unless you need them. If CAA records already exist, make sure they allow Let's Encrypt (<code>letsencrypt.org</code>) for GitHub Pages. If Cloudflare proxying is used, also ensure Cloudflare's current Universal SSL certificate authorities are allowed. Cloudflare automatically adds its Universal SSL CAA entries when needed for zones that have CAA records.</p>
+<h3 id="do-not-create-wildcard-dns">Do not create wildcard DNS</h3>
+<p>Do not add a <code>*</code> A or CNAME record. GitHub warns that wildcard DNS can expose nested subdomains to domain-takeover risk, even when the apex domain is verified. Create records only for subdomains you actually use.</p>
+<h2 id="4-change-nameservers-and-enable-dnssec">4. Change nameservers and enable DNSSEC</h2>
+<h3 id="nameserver-migration">Nameserver migration</h3>
+<ol>
+<li>Copy the exact Cloudflare nameservers assigned to the zone.</li>
+<li>At your registrar, replace the existing nameservers with only the Cloudflare-assigned pair.</li>
+<li>Wait until Cloudflare reports the zone as <strong>Active</strong>.</li>
+</ol>
+<p>If DNSSEC is currently enabled at your old DNS provider, remove the old DS record at the registrar before changing nameservers. Wait for its TTL to expire at the parent zone. Otherwise, validating resolvers can return <code>SERVFAIL</code>. If your old provider supports Cloudflare's documented multi-signer migration, follow that procedure instead.</p>
+<h3 id="enable-dnssec-in-cloudflare">Enable DNSSEC in Cloudflare</h3>
+<p>After the zone is Active:</p>
+<ol>
+<li>In Cloudflare, open <strong>DNS → Settings</strong> and enable <strong>DNSSEC</strong>.</li>
+<li>Copy the DS record details Cloudflare provides.</li>
+<li>Add that DS record at your registrar.</li>
+<li>Verify that DNSSEC validates successfully.</li>
+</ol>
+<p>If DNSSEC was not enabled at your previous provider, skip the old-DS removal step.</p>
+<h2 id="5-verify-github-pages-and-https">5. Verify GitHub Pages and HTTPS</h2>
+<p>While the website records are DNS-only, verify the DNS answers:</p>
+<pre><code class="language-bash">dig exploring-data.com A +short
+dig exploring-data.com AAAA +short
+dig www.exploring-data.com CNAME +short
+</code></pre>
+<p>The apex A/AAAA answers should match the GitHub Pages addresses above, and <code>www</code> should point to <code>yaph.github.io</code>. On Windows, use <code>Resolve-DnsName</code>.</p>
+<p>Then:</p>
+<ol>
+<li>Return to the repository's <strong>Settings → Pages</strong>.</li>
+<li>Confirm GitHub recognizes the custom domain and wait for its HTTPS certificate to be provisioned.</li>
+<li>Enable <strong>Enforce HTTPS</strong>.</li>
+<li>Test both <code>https://exploring-data.com</code> and <code>https://www.exploring-data.com</code>.</li>
+</ol>
+<p>GitHub obtains and installs the custom-domain certificate after its DNS check succeeds. Certificate provisioning can take time; do not enable Cloudflare proxying before this step is complete.</p>
+<h2 id="6-choose-whether-to-use-the-cloudflare-proxy">6. Choose whether to use the Cloudflare proxy</h2>
+<p>This choice determines whether the WAF rule below actually protects the website.</p>
+<ul>
+<li><strong>DNS-only:</strong> Visitors connect directly to GitHub Pages. GitHub Pages handles HTTPS. Cloudflare WAF, Cloudflare redirects, and Cloudflare edge caching do not process website requests.</li>
+<li><strong>Proxied (orange cloud):</strong> Requests pass through Cloudflare, enabling its WAF and other edge features. Public DNS answers show Cloudflare IP addresses rather than GitHub's IP addresses.</li>
+</ul>
+<p>For the simplest and most predictable GitHub Pages setup, keep the website records DNS-only. If Cloudflare WAF protection is required, you must proxy the apex A/AAAA records and the <code>www</code> CNAME after GitHub HTTPS is working. This is an advanced configuration: proxying hides the GitHub DNS answers used by GitHub's documented DNS check and can affect certificate provisioning or renewal. Test both hostnames after switching and monitor HTTPS status. If GitHub's certificate becomes unavailable, revert to DNS-only and resolve the GitHub Pages certificate issue.</p>
+<p>If you enable proxying:</p>
+<ol>
+<li>Set all apex A/AAAA records and the <code>www</code> CNAME to <strong>Proxied</strong>. Do not mix DNS-only and Proxied A/AAAA records for the same hostname; Cloudflare treats them all as proxied if one is proxied.</li>
+<li>Wait until Cloudflare's Universal SSL certificate is active for the apex and <code>www</code> hostnames.</li>
+<li>Set <strong>SSL/TLS → Overview</strong> to <strong>Full (strict)</strong>. GitHub Pages must present a valid certificate for the custom hostname.</li>
+<li>Do not use <strong>Flexible</strong> mode.</li>
+<li>Keep GitHub Pages <strong>Enforce HTTPS</strong> enabled.</li>
+</ol>
+<p>If you need predictable Cloudflare WAF protection without this GitHub Pages proxy trade-off, consider hosting the site on Cloudflare Pages instead.</p>
+<h2 id="7-configure-the-waf-custom-rule-proxied-traffic-only">7. Configure the WAF custom rule (Proxied traffic only)</h2>
+<p>Cloudflare WAF custom rules inspect requests only when the website hostname is Proxied. A rule created while the records are DNS-only does not protect visitors' requests to GitHub Pages.</p>
+<p>In Cloudflare, open <strong>Security → Security rules → Custom rules</strong> (the menu may also appear as <strong>Security → WAF → Custom rules</strong>). Create a rule using the <strong>Expression Editor</strong>. Cloudflare Free supports five custom rules per zone and supports the <code>Block</code> action; this expression does not use the Business/Enterprise-only regex operator.</p>
+<p><strong>Rule name:</strong> <code>Block Vulnerability Scanners</code>
+<strong>Action:</strong> <code>Block</code>
+<strong>Host scope:</strong> The expression is limited to <code>exploring-data.com</code> and <code>www.exploring-data.com</code>. Replace these with your actual site hostnames.</p>
+<p><strong>Expression:</strong></p>
+<pre><code class="language-text">http.request.uri.path wildcard &quot;*/.env&quot;
+or http.request.uri.path wildcard &quot;*/.env.*&quot;
+or http.request.uri.path wildcard &quot;*/.env/*&quot;
+or http.request.uri.path wildcard &quot;*/.envrc&quot;
+or http.request.uri.path wildcard &quot;*/.git&quot;
+or http.request.uri.path wildcard &quot;*/.git/*&quot;
+or http.request.uri.path wildcard &quot;*/.svn&quot;
+or http.request.uri.path wildcard &quot;*/.svn/*&quot;
+or http.request.uri.path wildcard &quot;*/.hg&quot;
+or http.request.uri.path wildcard &quot;*/.hg/*&quot;
+or http.request.uri.path wildcard &quot;*/.bzr&quot;
+or http.request.uri.path wildcard &quot;*/.bzr/*&quot;
+or http.request.uri.path wildcard &quot;*/.aws&quot;
+or http.request.uri.path wildcard &quot;*/.aws/*&quot;
+or http.request.uri.path wildcard &quot;*/.ssh&quot;
+or http.request.uri.path wildcard &quot;*/.ssh/*&quot;
+or http.request.uri.path wildcard &quot;*/.terraform&quot;
+or http.request.uri.path wildcard &quot;*/.terraform/*&quot;
+or http.request.uri.path wildcard &quot;*/.htaccess&quot;
+or http.request.uri.path wildcard &quot;*/.htpasswd&quot;
+or http.request.uri.path wildcard &quot;*/.ds_store&quot;
+or http.request.uri.path wildcard &quot;*/wp-config.php&quot;
+or http.request.uri.path wildcard &quot;*/config.php&quot;
+or http.request.uri.path wildcard &quot;*/configuration.php&quot;
+or http.request.uri.path wildcard &quot;*/phpinfo.php&quot;
+or http.request.uri.path wildcard &quot;*/info.php&quot;
+or http.request.uri.path wildcard &quot;*/web.config&quot;
+or http.request.uri.path wildcard &quot;*/docker-compose.yml&quot;
+or http.request.uri.path wildcard &quot;*/docker-compose.yaml&quot;
+or http.request.uri.path wildcard &quot;*/id_rsa&quot;
+or http.request.uri.path wildcard &quot;*/id_dsa&quot;
+or http.request.uri.path wildcard &quot;*/id_ecdsa&quot;
+or http.request.uri.path wildcard &quot;*/id_ed25519&quot;
+or http.request.uri.path wildcard &quot;*/id_ecdsa_sk&quot;
+or http.request.uri.path wildcard &quot;*/id_ed25519_sk&quot;
+or http.request.uri.path wildcard &quot;*/authorized_keys&quot;
+or http.request.uri.path wildcard &quot;*/known_hosts&quot;
+or http.request.uri.path wildcard &quot;*/.npmrc&quot;
+or http.request.uri.path wildcard &quot;*/.yarnrc&quot;
+or http.request.uri.path wildcard &quot;*/.pypirc&quot;
+or http.request.uri.path wildcard &quot;*/.netrc&quot;
+or http.request.uri.path wildcard &quot;*/.git-credentials&quot;
+or http.request.uri.path wildcard &quot;*/.gitconfig&quot;
+or http.request.uri.path wildcard &quot;*/.pgpass&quot;
+or http.request.uri.path wildcard &quot;*/.my.cnf&quot;
+or http.request.uri.path wildcard &quot;*/privkey.pem&quot;
+or http.request.uri.path wildcard &quot;*/private.key&quot;
+or http.request.uri.path wildcard &quot;*/server.key&quot;
+or http.request.uri.path wildcard &quot;*/terraform.tfstate&quot;
+or http.request.uri.path wildcard &quot;*/terraform.tfstate.backup&quot;
+or http.request.uri.path wildcard &quot;*/.terraform.lock.hcl&quot;
+or http.request.uri.path wildcard &quot;*/local.settings.json&quot;
+or http.request.uri.path wildcard &quot;*/secrets.yml&quot;
+or http.request.uri.path wildcard &quot;*/secrets.yaml&quot;
+</code></pre>
+<p><strong>What it matches:</strong></p>
+<ul>
+<li><code>.env</code> files and variants, <code>.envrc</code>, and paths inside an <code>.env</code> directory.</li>
+<li><code>.git</code>, <code>.svn</code>, <code>.hg</code>, <code>.bzr</code>, <code>.aws</code>, <code>.ssh</code>, and <code>.terraform</code> directories, including their contents.</li>
+<li>The listed server configuration, PHP configuration/diagnostic, Docker Compose, SSH key, credential, and Terraform state filenames at any directory depth.</li>
+</ul>
+<p>The Cloudflare <code>wildcard</code> operator is case-insensitive. <code>*</code> matches zero or more characters, including <code>/</code>, and the entire path must match the pattern. This lets <code>*/config.php</code> match both <code>/config.php</code> and <code>/admin/config.php</code> without matching unrelated names such as <code>.gitignore</code> or <code>.github</code>. All path conditions use this operator, so repeated <code>lower()</code> and <code>ends_with()</code> calls are unnecessary. The hostname check remains case-normalized. Keep Cloudflare <strong>Normalize incoming URLs</strong> enabled (the default) so URL-based rules evaluate normalized paths.</p>
+<p><strong>Examples:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Request path</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/.env</code></td>
+<td>Block</td>
+</tr>
+<tr>
+<td><code>/app/.env.production</code></td>
+<td>Block</td>
+</tr>
+<tr>
+<td><code>/.ENV.LOCAL</code></td>
+<td>Block (case-insensitive)</td>
+</tr>
+<tr>
+<td><code>/.envrc</code></td>
+<td>Block</td>
+</tr>
+<tr>
+<td><code>/.git/config</code></td>
+<td>Block</td>
+</tr>
+<tr>
+<td><code>/admin/config.php</code></td>
+<td>Block</td>
+</tr>
+<tr>
+<td><code>/.terraform/terraform.tfstate</code></td>
+<td>Block</td>
+</tr>
+<tr>
+<td><code>/.github/workflows/deploy.yml</code></td>
+<td>Not matched by the <code>.git</code> checks</td>
+</tr>
+<tr>
+<td><code>/.environment</code></td>
+<td>Not matched by the <code>.env</code> checks</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Important:</strong> This is a path-based block list, not scanner identification. It does not identify scanners by IP, user agent, or behavior, and it cannot cover every possible sensitive filename. It blocks the listed names at any directory depth; files with additional suffixes (for example, <code>config.php.bak</code>) are not included unless separately added. Never commit secrets or private keys to a public repository.</p>
+<p>Place this rule before broad Skip rules that could bypass it. Test harmless paths such as <code>/.env.production</code>, <code>/.git/config</code>, and <code>/admin/config.php</code>, then check the matching event in Cloudflare Security Events. Confirm ordinary pages and assets still load.</p>
+<p>This expression uses Cloudflare's case-insensitive <code>wildcard</code> operator rather than regular expressions, so it does not require the Business/Enterprise regex feature. Cloudflare documents a 4,096-character expression limit; this expression is 2915 characters (excluding the surrounding Markdown code fence).</p>
+<h2 id="final-checklist">Final checklist</h2>
+<ul>
+<li>[ ] Domain verified in the correct GitHub personal or organization settings.</li>
+<li>[ ] Custom domain saved in repository <strong>Settings → Pages</strong> before website DNS was configured.</li>
+<li>[ ] GitHub verification TXT record retained in Cloudflare DNS.</li>
+<li>[ ] Apex A records configured; AAAA records added if IPv6 is required.</li>
+<li>[ ] <code>www</code> CNAME points to the account or organization <code>github.io</code> hostname.</li>
+<li>[ ] No wildcard DNS record exists.</li>
+<li>[ ] Email and other service records preserved.</li>
+<li>[ ] Registrar uses only the Cloudflare-assigned nameservers.</li>
+<li>[ ] DNSSEC validates, if enabled.</li>
+<li>[ ] GitHub Pages certificate is active and <strong>Enforce HTTPS</strong> is enabled.</li>
+<li>[ ] If using the Cloudflare proxy, Universal SSL is active and SSL mode is <strong>Full (strict)</strong>.</li>
+<li>[ ] WAF rule tested on Proxied hostnames; normal site content still works.</li>
+</ul>
+<h2 id="official-documentation">Official documentation</h2>
+<ul>
+<li><a href="https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site">GitHub: Managing a custom domain for GitHub Pages</a></li>
+<li><a href="https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/verifying-your-custom-domain-for-github-pages">GitHub: Verifying a custom domain</a></li>
+<li><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https">GitHub: Securing GitHub Pages with HTTPS</a></li>
+<li><a href="https://developers.cloudflare.com/dns/proxy-status/">Cloudflare: DNS proxy status</a></li>
+<li><a href="https://developers.cloudflare.com/dns/dnssec/">Cloudflare: DNSSEC</a></li>
+<li><a href="https://developers.cloudflare.com/ssl/origin-configuration/ssl-modes/full-strict/">Cloudflare: Full (strict) SSL/TLS mode</a></li>
+<li><a href="https://developers.cloudflare.com/waf/custom-rules/">Cloudflare: WAF custom rules</a></li>
+<li><a href="https://developers.cloudflare.com/ruleset-engine/rules-language/operators/">Cloudflare: Rules language operators</a></li>
+<li><a href="https://developers.cloudflare.com/ruleset-engine/rules-language/expressions/">Cloudflare: Rule expression limits</a></li>
+</ul>
+<hr>
+<p>Thank you for reading!</p>
+<p>This article was written by Ramiro Gómez using open source software and the assistance of AI tools. While I strive to ensure accurate information, please verify any details independently before taking action. For more articles, visit the <a href="https://geeksta.net/geeklog/">Geeklog on geeksta.net</a>.</p>        ]]></content:encoded></item><item><title>Social Media Dimensions Cheat Sheet 2026</title><link>https://geeksta.net/geeklog/social-media-dimensions-cheat-sheet/</link><description>&lt;p>Comprehensive social media dimensions cheat sheet for Facebook, Instagram, YouTube, and TikTok. Includes profile pictures, cover photos, posts, stories, reels, and video sizes for optimal display.&lt;/p>&lt;img src="/img/geeklog/social-media-dimensions-cheat-sheet.webp" alt="Preview Image"></description><guid>https://geeksta.net/geeklog/social-media-dimensions-cheat-sheet/</guid><pubDate>Wed, 10 Jun 2026 12:32:42</pubDate><content:encoded><![CDATA[
         <p>Getting your images and videos to look perfect across social media platforms can be frustrating when you're working with the wrong dimensions. Each platform enforces its own specific layout requirements. This comprehensive cheat sheet provides all the current dimensions you need for Facebook, Instagram, YouTube, and TikTok in one convenient reference guide.</p>
 <p>Whether you're creating content for a personal brand, a business page, or client projects, bookmark this page to ensure your visuals always render at pristine quality.</p>
 <hr />
@@ -1022,197 +1372,6 @@ dbfile = /var/lib/fail2ban/fail2ban.sqlite3
 <p>If the SOLVED resilience episode resonated with you, this challenge offers a practical way to put those insights into action. You don't need specialized equipment or large blocks of free time. Setting aside a few minutes each day and committing to grow is all it takes.</p>
 <p>Research suggests that resilience is a skill that everyone has the potential to develop with practice. This challenge was inspired by <a href="https://solvedpodcast.com/resilience/">Episode 06 of the SOLVED podcast</a>, "How to Become More Resilient," and was created to make their insights accessible, practical, and grounded in science. Full credit for the research and ideas goes to the SOLVED team.</p>
 <p>Ready to get started? <a href="/tools/resilience/">Join the challenge here</a>.</p>
-<hr>
-<p>Thank you for reading!</p>
-<p>This article was written by Ramiro Gómez using open source software and the assistance of AI tools. While I strive to ensure accurate information, please verify any details independently before taking action. For more articles, visit the <a href="https://geeksta.net/geeklog/">Geeklog on geeksta.net</a>.</p>        ]]></content:encoded></item><item><title>Setting Up Google Drive Backups on Ubuntu with rclone</title><link>https://geeksta.net/geeklog/setting-up-google-drive-backups-on-ubuntu-with-rclone/</link><description>&lt;p>Learn how to set up automated backups from Ubuntu Linux to Google Drive using rclone, including OAuth setup, backup scripts, and scheduling with cron.&lt;/p></description><guid>https://geeksta.net/geeklog/setting-up-google-drive-backups-on-ubuntu-with-rclone/</guid><pubDate>Tue, 30 Sep 2025 13:55:47</pubDate><content:encoded><![CDATA[
-        <p>This tutorial will show you how to set up automated backups from Ubuntu Linux to Google Drive using rclone. You'll need Ubuntu Linux, a Google account with Google Drive, and terminal access with sudo privileges.</p>
-<h2 id="installing-rclone">Installing rclone</h2>
-<p>If you haven't already installed rclone, open a terminal and run the following commands. The first updates your package list, and the second installs rclone from the Ubuntu repositories.</p>
-<pre><code class="language-bash">sudo apt update
-sudo apt install rclone
-</code></pre>
-<p>You can verify the installation by checking the version number with <code>rclone version</code>.</p>
-<h2 id="why-you-need-your-own-google-oauth-application">Why You Need Your Own Google OAuth Application</h2>
-<p>Google has restricted access to unverified third-party applications, which means rclone's default OAuth credentials no longer work for new users. When you try to authenticate with the default credentials, Google blocks access with an "Access blocked" error stating that rclone hasn't completed Google's verification process.</p>
-<p>The solution is to create your own OAuth application in the Google Cloud Console. This gives you a private OAuth app that Google won't block, since you're authorizing your own application to access your own Google Drive. This is a one-time setup that takes about 10 minutes.</p>
-<h2 id="creating-your-google-oauth-application">Creating Your Google OAuth Application</h2>
-<p>Start by going to the Google Cloud Console at <a href="https://console.cloud.google.com/">console.cloud.google.com</a> and signing in with your Google account. You'll need to create a new project for this application.</p>
-<h3 id="setting-up-the-project">Setting Up the Project</h3>
-<p>Click the project dropdown at the top of the page and select "New Project". Give your project a name like "rclone-backup" and click Create. Wait a moment for Google to create the project, then make sure it's selected in the project dropdown.</p>
-<h3 id="enabling-the-google-drive-api">Enabling the Google Drive API</h3>
-<p>From the left sidebar, navigate to "APIs &amp; Services" and then "Library". Use the search box to find "Google Drive API". Click on it and press the Enable button. This allows your OAuth application to access Google Drive.</p>
-<h3 id="configuring-the-oauth-consent-screen">Configuring the OAuth Consent Screen</h3>
-<p>Before you can create OAuth credentials, you need to configure the consent screen. This is what users see when they authorize the application. Go to "APIs &amp; Services" and then "OAuth consent screen".</p>
-<p>Choose "External" as the user type and click Continue. You'll need to fill in some basic information about your application. For the app name, use something like "My rclone Backup". Enter your email address for both the user support email and developer contact information.</p>
-<p>Click "Save and Continue" to move to the Scopes page. Click "Add or Remove Scopes" and search for the Google Drive scope. Add <code>https://www.googleapis.com/auth/drive</code>, which gives full read/write access to Google Drive. Select it, click Update, and then "Save and Continue".</p>
-<blockquote>
-<p><strong>Note:</strong> Full access is the simplest choice for a two-way backup setup. If you only need to upload files and never restore through rclone, <code>https://www.googleapis.com/auth/drive.file</code> is a more restricted alternative that limits access to files created by the app.</p>
-</blockquote>
-<p>On the Test users page, click "Add Users" and enter your Google email address. This allows you to use the application while it's in testing mode. Click Add, then "Save and Continue". You can review your settings and then click "Back to Dashboard".</p>
-<h3 id="creating-oauth-credentials">Creating OAuth Credentials</h3>
-<p>Now you can create the actual credentials. Go to "APIs &amp; Services" and then "Credentials". Click "Create Credentials" and choose "OAuth client ID".</p>
-<p>For the application type, select "Desktop application". Give it a name like "rclone desktop client" and click "Create". A popup will appear showing your Client ID and Client Secret. Copy both of these values somewhere safe, or click "Download JSON" to save them. You'll need these in the next step.</p>
-<h2 id="configuring-rclone">Configuring rclone</h2>
-<p>Open your terminal and run <code>rclone config</code>. This starts the interactive configuration process.</p>
-<p>Type <code>n</code> to create a new remote and press Enter. Give it a name like <code>gdrive</code>. For the storage type, type <code>drive</code> or find the number corresponding to Google Drive in the list and enter that number.</p>
-<p>When prompted for client_id, paste the "Client ID" you copied from the Google Cloud Console. Press Enter, then paste your "Client Secret" when prompted. These custom credentials will allow you to bypass Google's access restrictions.</p>
-<p>For the scope, choose option 1 for full access to all files. This gives rclone the ability to read and write any files in your Google Drive. Leave the <code>root_folder_id</code> blank by pressing Enter. Also leave <code>service_account_file</code> blank by pressing Enter.</p>
-<p>When asked about advanced config, type <code>n</code> for no. When asked "Use auto config?", type <code>y</code> for yes. This will open a browser window where you'll log in to your Google account and grant permission to your OAuth application. You should see your application name and a prompt asking you to allow access to your Google Drive.</p>
-<p>After granting permission, return to the terminal. When asked about configuring as a team drive, type <code>n</code> for no unless you're using Google Workspace shared drives. Confirm the configuration looks correct by typing <code>y</code>, then type <code>q</code> to quit the configuration tool.</p>
-<h3 id="testing-your-connection">Testing Your Connection</h3>
-<p>Before proceeding, verify that rclone can connect to your Google Drive:</p>
-<pre><code class="language-bash">rclone about gdrive:
-</code></pre>
-<p>This shows your Google Drive storage usage and confirms the connection works. <code>rclone lsd gdrive:</code> also works but returns nothing if your Drive root has no folders, which can look like a failed connection.</p>
-<h2 id="understanding-backup-methods">Understanding Backup Methods</h2>
-<p>Rclone offers several commands for transferring files, and it's important to understand the differences before creating your backup script.</p>
-<p>The <code>sync</code> command makes the destination identical to the source. This means it will copy new and modified files to the destination, and it will also delete files from the destination that no longer exist in the source. This is ideal for maintaining an exact backup where you want the cloud to mirror your local files.</p>
-<p>The <code>copy</code> command only copies files from source to destination. It never deletes anything from the destination, even if files are removed from the source. This is useful if you want to keep historical versions of files in the cloud.</p>
-<p>The <code>bisync</code> command performs bidirectional synchronization, keeping both locations in sync. Changes made on either side are propagated to the other. This is more complex and requires careful use to avoid conflicts.</p>
-<p>For most backup scenarios, <code>sync</code> is the best choice because it maintains an exact copy of your current files in the cloud.</p>
-<h2 id="creating-a-backup-script">Creating a Backup Script</h2>
-<p>It's useful to create a script that handles your backups automatically. First, create a directory to store your scripts by running <code>mkdir -p ~/scripts</code>.</p>
-<p>Create a new file for your backup script with <code>vim ~/scripts/backup-to-gdrive.sh</code>. Here's a basic backup script that you can customize for your needs:</p>
-<pre><code class="language-bash">#!/bin/bash
-
-# Configuration
-SOURCE_DIR=&quot;/home/$USER/Documents&quot;
-BACKUP_NAME=&quot;DocumentsBackup&quot;
-REMOTE_NAME=&quot;gdrive&quot;
-REMOTE_DIR=&quot;Backups/$BACKUP_NAME&quot;
-LOG_FILE=&quot;/home/$USER/logs/rclone-backup.log&quot;
-DATE=$(date '+%Y-%m-%d %H:%M:%S')
-
-# Create log directory if it doesn't exist
-mkdir -p &quot;$(dirname &quot;$LOG_FILE&quot;)&quot;
-
-# Log start
-echo &quot;[$DATE] Starting backup of $SOURCE_DIR to $REMOTE_NAME:$REMOTE_DIR&quot; &gt;&gt; &quot;$LOG_FILE&quot;
-
-# Run rclone sync
-rclone sync &quot;$SOURCE_DIR&quot; &quot;$REMOTE_NAME:$REMOTE_DIR&quot; \
-    --log-file=&quot;$LOG_FILE&quot; \
-    --log-level INFO \
-    --exclude &quot;.Trash-*/**&quot; \
-    --exclude &quot;.cache/**&quot; \
-    --exclude &quot;*.tmp&quot;
-
-# Check if backup was successful
-# Exit code 0 = success, 3 = some files failed to transfer, 1 = syntax/config error
-if [ $? -eq 0 ]; then
-    echo &quot;[$DATE] Backup completed successfully&quot; &gt;&gt; &quot;$LOG_FILE&quot;
-else
-    echo &quot;[$DATE] Backup finished with errors (check log for details)&quot; &gt;&gt; &quot;$LOG_FILE&quot;
-fi
-</code></pre>
-<p>This script sets up some basic configuration variables at the top, creates a log directory if needed, and runs the sync command with logging enabled. It excludes common temporary files and cache directories that don't need to be backed up. After the sync completes, it checks whether the operation succeeded and logs the result.</p>
-<p>If you run the script manually and want live progress output, add <code>--progress</code> to the rclone command temporarily. Don't include it in the script used by cron — it writes to stdout where it serves no purpose and can interfere with log handling.</p>
-<p>Make the script executable by running <code>chmod +x ~/scripts/backup-to-gdrive.sh</code>. You can now run your backup anytime by executing <code>~/scripts/backup-to-gdrive.sh</code>.</p>
-<h2 id="backing-up-multiple-directories">Backing Up Multiple Directories</h2>
-<p>If you want to backup multiple directories, you can extend your script to handle them all. Here's an example that backs up Documents, Pictures, and configuration files:</p>
-<pre><code class="language-bash">#!/bin/bash
-
-REMOTE_NAME=&quot;gdrive&quot;
-LOG_FILE=&quot;/home/$USER/logs/rclone-backup.log&quot;
-DATE=$(date '+%Y-%m-%d %H:%M:%S')
-
-mkdir -p &quot;$(dirname &quot;$LOG_FILE&quot;)&quot;
-echo &quot;[$DATE] Starting backups&quot; &gt;&gt; &quot;$LOG_FILE&quot;
-
-# Backup Documents
-rclone sync /home/$USER/Documents &quot;$REMOTE_NAME:Backups/Documents&quot; \
-    --log-file=&quot;$LOG_FILE&quot; --log-level INFO
-
-# Backup Pictures
-rclone sync /home/$USER/Pictures &quot;$REMOTE_NAME:Backups/Pictures&quot; \
-    --log-file=&quot;$LOG_FILE&quot; --log-level INFO
-
-# Backup important config files
-rclone sync /home/$USER/.config &quot;$REMOTE_NAME:Backups/config&quot; \
-    --log-file=&quot;$LOG_FILE&quot; --log-level INFO \
-    --exclude &quot;*/Cache/**&quot; \
-    --exclude &quot;*/cache/**&quot;
-
-echo &quot;[$DATE] All backups completed&quot; &gt;&gt; &quot;$LOG_FILE&quot;
-</code></pre>
-<p>Each directory is synced to a separate folder in your Google Drive under the Backups directory. This keeps your backups organized and makes it easier to restore specific types of files later.</p>
-<h2 id="automating-backups-with-cron">Automating Backups with Cron</h2>
-<p>To run your backups automatically on a schedule, you can use the cron task scheduler. Edit your cron table by running <code>crontab -e</code>. If this is your first time using crontab, you'll be asked to choose an editor.</p>
-<p>Add a line to schedule your backup. The format is five time fields followed by the command to run. Here are some common schedules:</p>
-<pre><code class="language-bash"># Daily at 2 AM
-0 2 * * * /home/yourusername/scripts/backup-to-gdrive.sh
-
-# Every 6 hours
-0 */6 * * * /home/yourusername/scripts/backup-to-gdrive.sh
-
-# Every day at 3:30 PM
-30 15 * * * /home/yourusername/scripts/backup-to-gdrive.sh
-</code></pre>
-<p>Replace <code>yourusername</code> with your actual Ubuntu username. Use the full path here rather than <code>$USER</code> or <code>$HOME</code> — cron runs with a minimal environment where those variables may not be set. Save the file and exit the editor.</p>
-<h2 id="testing-before-running-real-backups">Testing Before Running Real Backups</h2>
-<p>Before setting up automated backups, it's wise to test what rclone will do without actually transferring any files. The <code>--dry-run</code> flag shows you exactly what would be copied, modified, or deleted without making any changes.</p>
-<p>Run your script with a dry run by adding the flag to the rclone command temporarily, or run rclone directly from the command line like this:</p>
-<pre><code class="language-bash">rclone sync /home/$USER/Documents gdrive:Backups/Documents --dry-run --verbose
-</code></pre>
-<p>This will output a detailed list of actions that would be taken. Review this carefully to make sure it's doing what you expect. Pay special attention to any files that would be deleted.</p>
-<h2 id="useful-rclone-commands">Useful rclone Commands</h2>
-<p>There are several rclone commands that are helpful for managing your backups. To list files in your Google Drive, use <code>rclone ls gdrive:</code> for all files or <code>rclone lsd gdrive:</code> for just directories.</p>
-<p>To check how much storage you're using, run <code>rclone about gdrive:</code>. This shows your total storage, used space, and free space in Google Drive.</p>
-<p>If you need to restore files from Google Drive back to your local system, you can reverse the sync direction:</p>
-<pre><code class="language-bash">rclone sync gdrive:Backups/Documents /home/$USER/Documents-Restored
-</code></pre>
-<p>Be very careful with this command. Using sync in the restore direction will make your local directory match the cloud, which means it could delete local files that aren't in the cloud backup.</p>
-<p>To compare your local files with your cloud backup without transferring anything, use the check command:</p>
-<pre><code class="language-bash">rclone check /home/$USER/Documents gdrive:Backups/Documents
-</code></pre>
-<p>This reports any differences between the two locations without modifying either one.</p>
-<h2 id="filtering-files">Filtering Files</h2>
-<p>You often don't want to backup everything. Rclone provides powerful filtering options that you can add to your sync commands.</p>
-<p>To exclude specific patterns, use the <code>--exclude</code> flag. For example, <code>--exclude "*.tmp"</code> skips all files ending in .tmp. You can use <code>--exclude ".git/**"</code> to skip git repositories, or <code>--exclude "node_modules/**"</code> to skip Node.js dependencies.</p>
-<p>If you only want to backup specific file types, use <code>--include</code> instead. For example, <code>--include "*.jpg"</code> combined with <code>--include "*.png"</code> will only backup image files. Note that when using include filters, you typically need to also add <code>--exclude "*"</code> at the end to exclude everything that wasn't explicitly included.</p>
-<p>You can also filter by file size or age. The flag <code>--min-size 1M</code> only transfers files larger than 1 megabyte, while <code>--max-age 30d</code> only transfers files modified in the last 30 days.</p>
-<h2 id="optimizing-transfer-performance">Optimizing Transfer Performance</h2>
-<p>By default, rclone transfers files one at a time. For better performance with many small files, you can increase the number of parallel transfers with <code>--transfers 4</code>. This uploads four files simultaneously.</p>
-<p>The <code>--checkers 8</code> flag increases the number of files rclone checks simultaneously when determining what needs to be transferred. This can significantly speed up the initial scanning phase.</p>
-<p>If you're backing up large files, increasing the buffer size with <code>--buffer-size 16M</code> can improve transfer speeds by reducing the number of round trips to Google Drive.</p>
-<p>If backups are consuming too much bandwidth and affecting your other internet usage, you can limit the transfer rate with <code>--bwlimit 10M</code> to restrict uploads to 10 megabytes per second.</p>
-<h2 id="monitoring-your-backups">Monitoring Your Backups</h2>
-<p>It's important to verify that your backups are running successfully. You can check the log file directly with <code>tail -f /home/$USER/logs/rclone-backup.log</code> to watch backups in real-time as they run.</p>
-<p>To see the most recent backup events, use <code>tail -n 20 /home/$USER/logs/rclone-backup.log | grep "Backup"</code> which shows the last 20 lines containing the word "Backup".</p>
-<p>Create a simple monitoring script at <code>~/scripts/check-backup-status.sh</code>:</p>
-<pre><code class="language-bash">#!/bin/bash
-
-LOG_FILE=&quot;/home/$USER/logs/rclone-backup.log&quot;
-
-echo &quot;=== Recent Backup Events ===&quot;
-tail -n 20 &quot;$LOG_FILE&quot; | grep &quot;Backup&quot;
-
-echo &quot;&quot;
-echo &quot;=== Google Drive Storage Usage ===&quot;
-rclone about gdrive:
-
-echo &quot;&quot;
-echo &quot;=== Recently Backed Up Files ===&quot;
-rclone ls gdrive:Backups --max-depth 2 | tail -n 10
-</code></pre>
-<p>Make it executable with <code>chmod +x ~/scripts/check-backup-status.sh</code>. Run this script occasionally to verify your backups are working correctly.</p>
-<h2 id="troubleshooting-common-issues">Troubleshooting Common Issues</h2>
-<p>If you get an error about failing to create a file system, first check your rclone configuration with <code>rclone config show gdrive</code>. Make sure your <code>client_id</code> and <code>client_secret</code> are present. If they're missing or incorrect, run <code>rclone config</code> again to reconfigure the remote.</p>
-<p>Slow transfer speeds can have several causes. Your internet connection might be the bottleneck, especially for large files. Try adding <code>--transfers 4</code> and <code>--checkers 8</code> to speed things up. If uploads are interfering with other network activities, use <code>--bwlimit</code> to limit the bandwidth rclone uses.</p>
-<p>If files aren't syncing as expected, run the command with <code>--dry-run</code> and <code>--verbose</code> to see what rclone plans to do. Check that your exclude patterns aren't inadvertently blocking files you want to backup. Verify that you have read permission on the files you're trying to backup.</p>
-<p>If rclone seems to hang or stop responding, it might be waiting for network operations to complete. The <code>--timeout 30s</code> flag sets a timeout for individual operations. The <code>--contimeout 60s</code> flag sets a timeout for initial connections.</p>
-<h2 id="security-considerations">Security Considerations</h2>
-<p>Your OAuth credentials provide access only to your own Google Drive account. The credentials are stored in <code>~/.config/rclone/rclone.conf</code> with permissions set to 600, meaning only your user account can read the file.</p>
-<p>Keep your rclone.conf file secure. Don't share it with others or commit it to version control systems. If you ever need to revoke access, you can do so from your Google account settings under Security, then "Third-party apps with account access".</p>
-<p>The <code>client_id</code> and <code>client_secret</code> from your OAuth application are not as sensitive as the tokens in <code>rclone.conf</code>, but you should still keep them private. Anyone with these credentials could create their own rclone configuration to access their own Google Drive using your OAuth application.</p>
-<p>If you're concerned about data privacy, remember that rclone transfers your files to Google's servers where they're stored according to Google's privacy policy. The files are encrypted in transit using HTTPS, but they're stored in Google Drive in a form that Google can technically access.</p>
-<h2 id="maintaining-your-backup-system">Maintaining Your Backup System</h2>
-<p>Check your log files every few weeks to verify backups are completing. Spot-check Google Drive occasionally to confirm files are actually there. Monitor storage usage with <code>rclone about gdrive:</code>.</p>
-<p>Most importantly, test your restore process periodically. Try restoring a few files to a temporary directory to confirm it works before you actually need it:</p>
-<pre><code class="language-bash">rclone sync gdrive:Backups/Documents /tmp/restore-test --dry-run --verbose
-</code></pre>
-<p>Keep rclone updated — Ubuntu's package manager handles this during system updates. For the latest version, install directly from rclone.org.</p>
-<p>For advanced features and options, see the official documentation at rclone.org.</p>
 <hr>
 <p>Thank you for reading!</p>
 <p>This article was written by Ramiro Gómez using open source software and the assistance of AI tools. While I strive to ensure accurate information, please verify any details independently before taking action. For more articles, visit the <a href="https://geeksta.net/geeklog/">Geeklog on geeksta.net</a>.</p>        ]]></content:encoded></item></channel></rss>
